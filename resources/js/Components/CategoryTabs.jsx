@@ -6,8 +6,8 @@ export default function CategoryTabs({ categories, activeTab, onTabChange }) {
             <button
                 onClick={() => onTabChange("all")}
                 className={`px-3 py-1.25 rounded-md font-bold text-[10px] uppercase tracking-wider transition-all whitespace-nowrap ${
-                    activeTab === "all" 
-                        ? "bg-blue-600 text-white shadow-sm shadow-blue-100" 
+                    activeTab === "all"
+                        ? "bg-secondary text-primary border border-primary shadow-sm shadow-blue-100"
                         : "bg-gray-50 text-gray-400 hover:text-gray-600 hover:bg-gray-100 border border-transparent"
                 }`}
             >
@@ -18,8 +18,8 @@ export default function CategoryTabs({ categories, activeTab, onTabChange }) {
                     key={cat.id}
                     onClick={() => onTabChange(cat.name.toLowerCase())}
                     className={`px-3 py-1.25 rounded-md font-bold text-[10px] uppercase tracking-wider transition-all whitespace-nowrap ${
-                        activeTab === cat.name.toLowerCase() 
-                            ? "bg-blue-600 text-white shadow-sm shadow-blue-100" 
+                        activeTab === cat.name.toLowerCase()
+                            ? "bg-secondary text-primary shadow-sm shadow-blue-100 border border-primary"
                             : "bg-gray-50 text-gray-400 hover:text-gray-600 hover:bg-gray-100 border border-transparent"
                     }`}
                 >

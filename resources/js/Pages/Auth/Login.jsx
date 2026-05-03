@@ -27,13 +27,13 @@ export default function Login({ status }) {
     };
 
     return (
-        <div className="min-h-screen w-full flex bg-[#f8fafc] font-sans selection:bg-blue-100 selection:text-blue-700 overflow-hidden">
+        <div className="min-h-screen w-full flex bg-gray-50 font-sans selection:bg-blue-100 selection:text-blue-700 overflow-hidden">
             <Head title="Log in" />
             {/* LEFT SIDE: DECORATIVE */}
             <div
                 className="hidden lg:flex lg:w-1/2 relative overflow-hidden flex-col justify-between p-11 m-4 rounded-3xl"
                 style={{
-                    background: "#1447C2",
+                    background: "#2563eb",
                     minHeight: "520px",
                     fontFamily: "'DM Sans', sans-serif",
                 }}
@@ -172,7 +172,7 @@ export default function Login({ status }) {
                                 />
 
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-600 transition-colors">
                                         <UserIcon size={18} />
                                     </div>
                                     <TextInput
@@ -180,7 +180,7 @@ export default function Login({ status }) {
                                         type="text"
                                         name="name"
                                         value={data.name}
-                                        className="block w-full pl-11 pr-4 py-3 text-sm bg-white border-gray-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 shadow-sm border"
+                                        className="block w-full pl-11 pr-4 py-3 text-sm bg-white border-gray-100 rounded-2xl focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition-all duration-300 shadow-sm border"
                                         autoComplete="username"
                                         isFocused={true}
                                         onChange={(e) =>
@@ -205,7 +205,7 @@ export default function Login({ status }) {
                                 </div>
 
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-600 transition-colors">
                                         <LockIcon size={18} />
                                     </div>
                                     <TextInput
@@ -213,7 +213,7 @@ export default function Login({ status }) {
                                         type="password"
                                         name="password"
                                         value={data.password}
-                                        className="block w-full pl-11 pr-4 py-3 text-sm bg-white border-gray-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 shadow-sm border"
+                                        className="block w-full pl-11 pr-4 py-3 text-sm bg-white border-gray-100 rounded-2xl focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition-all duration-300 shadow-sm border"
                                         autoComplete="current-password"
                                         onChange={(e) =>
                                             setData("password", e.target.value)
@@ -229,7 +229,7 @@ export default function Login({ status }) {
                         </div>
 
                         <button
-                            className="w-full flex items-center justify-center gap-3 py-3.5 px-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-2xl shadow-lg shadow-blue-500/20 transition-all duration-300 text-sm font-black uppercase tracking-widest disabled:opacity-50"
+                            className="w-full flex items-center justify-center gap-3 py-3.5 px-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-2xl shadow-lg shadow-blue-600/20 transition-all duration-300 text-sm font-black uppercase tracking-widest disabled:opacity-50"
                             disabled={processing}
                         >
                             {processing ? (
