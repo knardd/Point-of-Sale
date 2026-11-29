@@ -1,59 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Point of Sale (POS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi kasir berbasis web untuk toko dan restoran, dibuat dengan Laravel 12, Inertia.js 2, dan React 18.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Backend: Laravel 12 (PHP 8.2+)
+- Frontend: React 18, Inertia.js 2
+- Styling: Tailwind CSS 4
+- Build tool: Vite 7
+- Pustaka: Lucide React, Recharts
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Terminal Kasir
+- Katalog produk dengan filter kategori dan pencarian teks langsung.
+- Keranjang pesanan dengan pembatasan jumlah sesuai stok tersedia.
+- Pembayaran tunai dan QRIS, perhitungan kembalian otomatis, serta PPN 11%.
+- Cetak struk thermal 58mm lewat dialog cetak browser.
 
-## Learning Laravel
+### Pengelolaan Stok
+- Pemotongan stok otomatis saat transaksi selesai.
+- Pengembalian stok otomatis saat admin membatalkan transaksi.
+- Peringatan stok menipis ketika sisa produk 10 unit atau kurang.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Dashboard Admin
+- Metrik omzet harian, jumlah transaksi harian, dan penjualan bulanan.
+- Grafik tren penjualan 7 hari terakhir.
+- Daftar lima produk terlaris hari ini.
+- Tabel pemantauan stok menipis.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Manajemen Produk dan Staf
+- Manajemen produk: tambah, edit, dan hapus produk dengan kategori, harga jual, harga modal (HPP), serta upload foto.
+- Manajemen staf: tambah dan kelola akun kasir.
+- Riwayat transaksi: filter data berdasarkan rentang tanggal, metode bayar, status pesanan, dan nomor invoice.
 
-## Laravel Sponsors
+## Akun Bawaan
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Seeder database membuat dua akun default:
 
-### Premium Partners
+- Admin: `admin@example.com` / `password123`
+- Kasir: `cashier@example.com` / `password123`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Akun admin memiliki akses penuh ke `/admin/dashboard`, katalog produk, riwayat transaksi, dan manajemen staf. Akun kasir langsung diarahkan ke terminal kasir di `/cashier`.
 
-## Contributing
+## Instalasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Clone repositori:
 
-## Code of Conduct
+   ```bash
+   git clone https://github.com/knardd/point-of-sale.git
+   cd point-of-sale
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. Pasang dependensi:
 
-## Security Vulnerabilities
+   ```bash
+   composer install
+   npm install
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. Siapkan environment:
 
-## License
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   Sesuaikan pengaturan koneksi database di file `.env`.
+
+4. Jalankan migrasi dan seeder:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+5. Buat tautan storage untuk foto produk:
+
+   ```bash
+   php artisan storage:link
+   ```
+
+## Menjalankan Aplikasi
+
+Jalankan server backend, queue worker, logs, dan Vite secara bersamaan:
+
+```bash
+composer run dev
+```
+
+Atau jalankan server dan compiler frontend di terminal terpisah:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+Build aset frontend untuk kebutuhan produksi:
+
+```bash
+npm run build
+```
+
+## Struktur Direktori
+
+- `app/Http/Controllers`: Controller backend untuk transaksi kasir, produk, dan manajemen akun kasir.
+- `app/Models`: Model Eloquent (`Product`, `Category`, `Transaction`, `TransactionDetail`, `User`).
+- `resources/js/Pages/POS`: Tampilan antarmuka terminal kasir.
+- `resources/js/Pages/Admin`: Halaman dashboard, katalog produk, data kasir, dan riwayat transaksi.
+- `resources/js/Components/POS`: Komponen kasir (sidebar keranjang, modal pembayaran, template struk).
+- `resources/js/Hooks/useCart.js`: State keranjang dan validasi jumlah stok di sisi client.
+- `database/migrations`: Definisi skema tabel database.

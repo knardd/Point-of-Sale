@@ -4,11 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Inventory;
-use App\Models\InventoryLog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -32,24 +29,15 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'cost_price' => 'required|numeric|min:0',
             'is_active' => 'required|boolean',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        DB::transaction(function() use ($validated) {
-            $product = Product::create([
-                'category_id' => $validated['category_id'],
-                'name' => $validated['name'],
-                'price' => $validated['price'],
-                'cost_price' => $validated['cost_price'],
-                'is_active' => $validated['is_active'],
-            ]);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
-            // Create initial empty inventory
-            Inventory::create([
-                'product_id' => $product->id,
-                'stock' => 0,
-                'unit' => 'pcs',
-            ]);
-        });
+        Product::create($validated);
 
         return redirect()->back()->with('success', 'Produk berhasil ditambahkan');
     }
@@ -65,7 +53,20 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'cost_price' => 'required|numeric|min:0',
             'is_active' => 'required|boolean',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
+
+        // Hapus 'image' dari array validated agar tidak menimpa data lama dengan null
+        unset($validated['image']);
+
+        if ($request->hasFile('image')) {
+            // Hapus gambar lama jika ada
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
         $product->update($validated);
 
@@ -74,6 +75,10 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+        
         $product->delete();
         return redirect()->back()->with('success', "$product->name berhasil dihapus");
     }

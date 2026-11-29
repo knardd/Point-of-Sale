@@ -18,14 +18,15 @@ return new class extends Migration
             $table->string('invoice_number')->unique(); // Contoh: INV-20231025-001
             
             $table->decimal('subtotal', 12, 2);
-            $table->foreignId('spicy_level_id')->constrained();
+            $table->decimal('tax_percentage', 5, 2)->default(11);
+            $table->decimal('tax_amount', 12, 2);
             $table->decimal('total_price', 12, 2);
             
             $table->enum('payment_method', ['cash', 'qris']);
             $table->decimal('amount_paid', 12, 2); // Uang yang dikasih pelanggan
             $table->decimal('change_amount', 12, 2); // Kembalian
             
-            $table->enum('status', ['pending', 'completed', 'cancelled'])->default('completed');
+            $table->enum('status', ['completed', 'cancelled'])->default('completed');
             $table->timestamps();
         });
     }

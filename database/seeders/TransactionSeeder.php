@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Product;
-use App\Models\SpicyLevel;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Models\User;
@@ -21,12 +20,11 @@ class TransactionSeeder extends Seeder
         // Ambil kasir pertama (atau user admin jika kasir tidak ada)
         $cashier = User::where('role', 'cashier')->first() ?? User::first();
         
-        // Ambil semua produk dan level pedas
+        // Ambil semua produk
         $products = Product::all();
-        $spicyLevels = SpicyLevel::all();
 
-        if ($products->isEmpty() || $spicyLevels->isEmpty()) {
-            $this->command->error('Data Produk atau Level Pedas kosong! Silakan isi dulu sebelum menjalankan seeder ini.');
+        if ($products->isEmpty()) {
+            $this->command->error('Data Produk kosong! Silakan isi dulu sebelum menjalankan seeder ini.');
             return;
         }
 
@@ -51,7 +49,8 @@ class TransactionSeeder extends Seeder
                     'invoice_number' => $invoiceNumber,
                     'user_id' => $cashier->id,
                     'subtotal' => 0,
-                    'spicy_level_id' => $spicyLevels->random()->id,
+                    'tax_percentage' => 11,
+                    'tax_amount' => 0,
                     'total_price' => 0,
                     'payment_method' => rand(0, 1) ? 'cash' : 'qris',
                     'amount_paid' => 0,
@@ -61,7 +60,7 @@ class TransactionSeeder extends Seeder
                     'updated_at' => $transactionTime,
                 ]);
 
-                $totalPrice = 0;
+                $subtotalSum = 0;
 
                 // 2. Tentukan berapa banyak jenis produk dalam satu pesanan (1 - 4 item)
                 $itemCount = rand(1, 4);
@@ -70,22 +69,26 @@ class TransactionSeeder extends Seeder
                 foreach ($selectedProducts as $product) {
                     $qty = rand(1, 3);
                     $price = $product->price;
-                    $subtotal = $price * $qty;
+                    $itemSubtotal = $price * $qty;
 
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'product_id' => $product->id,
                         'quantity' => $qty,
                         'price_at_time' => $price,
-                        'subtotal' => $subtotal,
+                        'subtotal' => $itemSubtotal,
                         'created_at' => $transactionTime,
                         'updated_at' => $transactionTime,
                     ]);
 
-                    $totalPrice += $subtotal;
+                    $subtotalSum += $itemSubtotal;
                 }
 
                 // 3. Update total di header transaksi
+                // Hitung Pajak
+                $taxAmount = round($subtotalSum * 0.11);
+                $totalPrice = $subtotalSum + $taxAmount;
+
                 // Simulasikan pembayaran
                 $amountPaid = $totalPrice;
                 if ($transaction->payment_method === 'cash') {
@@ -95,7 +98,8 @@ class TransactionSeeder extends Seeder
                 }
 
                 $transaction->update([
-                    'subtotal' => $totalPrice,
+                    'subtotal' => $subtotalSum,
+                    'tax_amount' => $taxAmount,
                     'total_price' => $totalPrice,
                     'amount_paid' => $amountPaid,
                     'change_amount' => $amountPaid - $totalPrice,

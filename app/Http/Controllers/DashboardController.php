@@ -28,19 +28,13 @@ class DashboardController extends Controller
             ->sum('total_price');
         $totalTransaksiBulanIni = Transaction::where('created_at', '>=', $thisMonthStart)->count();
 
-        // Inventory Alerts - Use Join for better performance with large data
-        $lowStockProducts = Product::join('inventories', 'products.id', '=', 'inventories.product_id')
-            ->where('inventories.stock', '<=', DB::raw('inventories.low_stock_threshold'))
-            ->where('products.is_active', true)
-            ->with(['category', 'inventory'])
-            ->orderBy('inventories.stock', 'asc')
-            ->select('products.*')
-            ->get()->map(function($product) {
-                // Mapping back for consistency
-                $product->stock = $product->inventory->stock ?? 0;
-                $product->unit = $product->inventory->unit ?? 'pcs';
-                return $product;
-            });
+        // Inventory Alerts (Low Stock) - Simple query since stock is in products table
+        // We define low stock as stock <= 10 since we removed the custom threshold
+        $lowStockProducts = Product::where('stock', '<=', 10)
+            ->where('is_active', true)
+            ->with(['category'])
+            ->orderBy('stock', 'asc')
+            ->get();
 
         $totalProdukTerjualHariIni = TransactionDetail::join(
             'transactions',

@@ -1,17 +1,15 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
+import StatCard from "@/Components/Admin/StatCard";
+import { formatCurrency } from "@/Utils/format";
 import {
-    DollarSign,
     HandCoins,
     CircleDollarSign,
     Soup,
     TrendingUp,
     LayoutDashboard,
-    ArrowUpRight,
 } from "lucide-react";
 import {
-    LineChart,
-    Line,
     BarChart,
     Bar,
     XAxis,
@@ -40,82 +38,32 @@ export default function Dashboard({
             <div className="p-4 max-w-7xl mx-auto space-y-4">
                 {/* STATS CARDS */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center group hover:shadow-md transition-all duration-300">
-                        <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-300">
-                            <HandCoins className="text-blue-600" size={20} />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
-                                Transaksi Hari Ini
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <p className="text-xl font-bold text-gray-800">
-                                    {totalTransactionHariIni}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center group hover:shadow-md transition-all duration-300">
-                        <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-300">
-                            <CircleDollarSign
-                                className="text-emerald-600"
-                                size={20}
-                            />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
-                                Pendapatan Hari Ini
-                            </p>
-                            <div className="flex items-center gap-1">
-                                <p className="text-xl font-bold text-gray-800">
-                                    <span className="text-xs font-medium text-gray-400 mr-0.5">
-                                        Rp
-                                    </span>
-                                    {Number(
-                                        totalPendapatanHariIni,
-                                    ).toLocaleString("id-ID")}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center group hover:shadow-md transition-all duration-300">
-                        <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-300">
-                            <TrendingUp className="text-blue-600" size={20} />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
-                                Pendapatan Bulan Ini
-                            </p>
-                            <div className="flex items-center gap-1">
-                                <p className="text-xl font-bold text-gray-800">
-                                    <span className="text-xs font-medium text-gray-400 mr-0.5">
-                                        Rp
-                                    </span>
-                                    {Number(
-                                        totalPendapatanBulanIni,
-                                    ).toLocaleString("id-ID")}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center group hover:shadow-md transition-all duration-300">
-                        <div className="w-10 h-10 bg-rose-50 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-300">
-                            <Soup className="text-rose-600" size={20} />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
-                                Produk Terjual (Hari)
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <p className="text-xl font-bold text-gray-800">
-                                    {totalProdukTerjualHariIni}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <StatCard
+                        icon={HandCoins}
+                        title="Transaksi Hari Ini"
+                        value={totalTransactionHariIni}
+                    />
+                    <StatCard
+                        icon={CircleDollarSign}
+                        title="Pendapatan Hari Ini"
+                        value={totalPendapatanHariIni}
+                        iconBgColor="bg-emerald-50"
+                        iconColor="text-emerald-600"
+                        isCurrency
+                    />
+                    <StatCard
+                        icon={TrendingUp}
+                        title="Pendapatan Bulan Ini"
+                        value={totalPendapatanBulanIni}
+                        isCurrency
+                    />
+                    <StatCard
+                        icon={Soup}
+                        title="Produk Terjual (Hari)"
+                        value={totalProdukTerjualHariIni}
+                        iconBgColor="bg-rose-50"
+                        iconColor="text-rose-600"
+                    />
                 </div>
 
                 {/* CHARTS SECTION */}
@@ -188,6 +136,7 @@ export default function Dashboard({
                                         axisLine={false}
                                         tickLine={false}
                                         tick={{ fill: "#94a3b8", fontSize: 10 }}
+                                        tickFormatter={(val) => formatCurrency(val, false)}
                                     />
                                     <Tooltip
                                         contentStyle={{
@@ -197,6 +146,7 @@ export default function Dashboard({
                                                 "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                                             fontSize: "12px",
                                         }}
+                                        formatter={(value) => [formatCurrency(value), "Pendapatan"]}
                                     />
                                     <Area
                                         type="monotone"

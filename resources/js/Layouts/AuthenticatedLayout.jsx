@@ -1,52 +1,26 @@
 import React, { useState } from "react";
 import {
-    Utensils,
+    Store,
     Soup,
     LayoutDashboard,
     Menu,
-    User,
     LogOut,
-    Flame,
     ShoppingBag,
     Settings,
     Users,
     X,
-    Box,
-    History,
-    PieChart,
-    Receipt,
-    Info,
+    ReceiptText,
 } from "lucide-react";
-import { Link, usePage, Head, useForm, router } from "@inertiajs/react";
-import SideNavItem from "@/Components/SideNavItem";
-import Modal from "@/Components/Modal";
+import { Link, usePage, Head } from "@inertiajs/react";
+import SideNavItem from "@/Components/Layout/SideNavItem";
 
-export default function AuthenticatedLayout({ header, children }) {
+export default function AuthenticatedLayout({
+    header,
+    children,
+    fullWidth = false,
+}) {
     const user = usePage().props.auth.user;
     const [showingMobileMenu, setShowingMobileMenu] = useState(false);
-    const [showClosingModal, setShowClosingModal] = useState(false);
-
-    const { data, setData, post, processing, errors, reset } = useForm({
-        total_cash_reported: "",
-        notes: "",
-    });
-
-    const handleLogoutClick = (e) => {
-        if (user.role === "cashier") {
-            e.preventDefault();
-            setShowClosingModal(true);
-        }
-    };
-
-    const submitClosing = (e) => {
-        e.preventDefault();
-        post(route("closing.store"), {
-            onSuccess: () => {
-                reset();
-                router.post(route("logout"));
-            },
-        });
-    };
 
     const navigation = [
         {
@@ -57,13 +31,6 @@ export default function AuthenticatedLayout({ header, children }) {
             roles: ["admin"],
         },
         {
-            name: "Kategori",
-            href: route("category.index"),
-            icon: <Menu size={18} />,
-            active: route().current("category.index"),
-            roles: ["admin"],
-        },
-        {
             name: "Produk",
             href: route("product.index"),
             icon: <Soup size={18} />,
@@ -71,56 +38,14 @@ export default function AuthenticatedLayout({ header, children }) {
             roles: ["admin"],
         },
         {
-            name: "Level Pedas",
-            href: route("spicy.level.index"),
-            icon: <Flame size={18} />,
-            active: route().current("spicy.level.index"),
+            name: "Transaksi",
+            href: route("transaction.index"),
+            icon: <ReceiptText size={18} />,
+            active: route().current("transaction.index"),
             roles: ["admin"],
         },
         {
-            name: "Manajemen Stok",
-            href: route("inventory.stock.index"),
-            icon: <Box size={18} />,
-            active: route().current("inventory.stock.index"),
-            roles: ["admin"],
-        },
-        {
-            name: "Log Inventaris",
-            href: route("inventory.logs"),
-            icon: <History size={18} />,
-            active: route().current("inventory.logs"),
-            roles: ["admin"],
-        },
-        {
-            name: "Riwayat Pesanan",
-            href: route("order.index"),
-            icon: <ShoppingBag size={18} />,
-            active: route().current("order.index"),
-            roles: ["admin"],
-        },
-        {
-            name: "Laporan",
-            href: route("report.index"),
-            icon: <PieChart size={18} />,
-            active: route().current("report.index"),
-            roles: ["admin"],
-        },
-        {
-            name: "Pengeluaran",
-            href: route("expense.index"),
-            icon: <Receipt size={18} />,
-            active: route().current("expense.index"),
-            roles: ["admin", "cashier"],
-        },
-        {
-            name: "Tutup Kasir",
-            href: route("closing.index"),
-            icon: <LogOut size={18} />,
-            active: route().current("closing.index"),
-            roles: ["admin"],
-        },
-        {
-            name: "Kelola Kasir",
+            name: "Kasir",
             href: route("cashier.index"),
             icon: <Users size={18} />,
             active: route().current("cashier.index"),
@@ -130,7 +55,7 @@ export default function AuthenticatedLayout({ header, children }) {
 
     return (
         <div className="min-h-screen bg-gray-50 flex font-sans selection:bg-blue-100 selection:text-blue-700">
-            {/* ===== SIDEBAR ===== */}
+            {/* SIDEBAR */}
             <aside className="fixed inset-y-0 left-0 bg-white border-r border-gray-100 w-64 hidden lg:flex flex-col z-50 shadow-sm">
                 {/* Logo Section */}
                 <div className="p-4 border-b border-gray-50/50">
@@ -139,11 +64,11 @@ export default function AuthenticatedLayout({ header, children }) {
                         className="flex items-center gap-2.5 group"
                     >
                         <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform duration-200">
-                            <Utensils size={18} />
+                            <Store size={18} />
                         </div>
                         <div className="flex flex-col">
                             <span className="text-base font-bold text-gray-900 tracking-tight leading-none">
-                                SEBLAKKU
+                                Point of Sale
                             </span>
                             <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mt-0.5">
                                 {user.role === "admin"
@@ -217,7 +142,6 @@ export default function AuthenticatedLayout({ header, children }) {
                                     href={route("logout")}
                                     method="post"
                                     as="button"
-                                    onClick={handleLogoutClick}
                                     className="flex items-center justify-center gap-1 py-1 bg-rose-50 hover:bg-rose-100 border border-rose-100 rounded-md text-[10px] font-bold text-rose-600 transition-all shadow-sm"
                                 >
                                     <LogOut size={12} />
@@ -229,16 +153,16 @@ export default function AuthenticatedLayout({ header, children }) {
                 )}
             </aside>
 
-            {/* ===== MAIN AREA ===== */}
+            {/* MAIN AREA */}
             <main className="flex-1 lg:ml-64 min-h-screen flex flex-col">
                 {/* Mobile Top Bar */}
                 <div className="lg:hidden sticky top-0 bg-white/80 backdrop-blur-md border-b border-gray-100 p-3 flex justify-between items-center z-40">
                     <div className="flex items-center gap-2">
                         <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center text-white">
-                            <Utensils size={14} />
+                            <Store size={14} />
                         </div>
                         <span className="font-bold text-gray-900 tracking-tight text-sm">
-                            SEBLAK<span className="text-blue-600">POS</span>
+                            Point of Sale
                         </span>
                     </div>
                     <button
@@ -259,8 +183,12 @@ export default function AuthenticatedLayout({ header, children }) {
                 )}
 
                 {/* Page Content */}
-                <div className="p-4 flex-1">
-                    <div className="max-w-7xl mx-auto h-full">{children}</div>
+                <div className={`${fullWidth ? "" : "p-4"} flex-1`}>
+                    <div
+                        className={`${fullWidth ? "w-full h-full" : "max-w-7xl mx-auto h-full"}`}
+                    >
+                        {children}
+                    </div>
                 </div>
             </main>
 
@@ -275,10 +203,10 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="flex items-center justify-between mb-8">
                             <div className="flex items-center gap-2">
                                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">
-                                    <Utensils size={16} />
+                                    <Store size={16} />
                                 </div>
                                 <span className="font-bold text-gray-900">
-                                    SEBLAK
+                                    Point of Sale
                                     <span className="text-blue-600">POS</span>
                                 </span>
                             </div>
@@ -318,7 +246,6 @@ export default function AuthenticatedLayout({ header, children }) {
                                     href={route("logout")}
                                     method="post"
                                     as="button"
-                                    onClick={handleLogoutClick}
                                     className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-semibold text-rose-600 hover:bg-rose-50"
                                 >
                                     <LogOut size={18} />
@@ -329,86 +256,6 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </div>
             )}
-
-            {/* Closing Modal */}
-            <Modal
-                show={showClosingModal}
-                onClose={() => setShowClosingModal(false)}
-            >
-                <div className="p-6">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-lg font-bold text-gray-900">
-                            Konfirmasi Tutup Kasir
-                        </h2>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                        <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                            <Info size={16} className="text-blue-500" />
-                            Input Uang Fisik
-                        </h3>
-
-                        <form onSubmit={submitClosing} className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                    Total Uang Tunai di Laci (Rp)
-                                </label>
-                                <input
-                                    type="number"
-                                    placeholder="0"
-                                    className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
-                                    value={data.total_cash_reported}
-                                    onChange={(e) =>
-                                        setData(
-                                            "total_cash_reported",
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {errors.total_cash_reported && (
-                                    <p className="text-rose-500 text-[10px] mt-1 font-bold">
-                                        {errors.total_cash_reported}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                    Catatan Tambahan
-                                </label>
-                                <textarea
-                                    placeholder="Misal: Kurang Rp 500 karena tidak ada kembalian"
-                                    className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all h-24 resize-none"
-                                    value={data.notes}
-                                    onChange={(e) =>
-                                        setData("notes", e.target.value)
-                                    }
-                                />
-                            </div>
-
-                            <div className="flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowClosingModal(false)}
-                                    className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl font-bold text-xs transition-all"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="flex-[2] py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all disabled:bg-blue-300"
-                                >
-                                    {processing
-                                        ? "Menyimpan..."
-                                        : "Selesaikan & Keluar"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }

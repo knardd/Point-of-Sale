@@ -15,9 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
             $table->string('name');
+            $table->string('image')->nullable();
             $table->decimal('price', 12, 2);
-            $table->integer('stock')->default(0); // Bisa untuk kontrol stok minuman/frozen food
-            $table->string('unit')->default('pcs'); // pcs, porsi, bungkus
+            $table->decimal('cost_price', 12, 2)->default(0);
+            $table->integer('stock')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

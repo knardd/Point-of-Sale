@@ -1,11 +1,61 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-    body {
-        /* font-family: "Poppins", sans-serif; */
+@theme {
+    /* --- FONT FAMILY --- */
+    --font-poppins: "Poppins", var(--font-sans);
+    --font-sans: "Inter", var(--font-sans);
+
+    /* --- COLORS --- */
+    /* Primary (Blue-600) */
+    --color-primary: var(--color-blue-600);
+    --color-primary-hover: var(--color-blue-700);
+    --color-primary-text: #ffffff;
+
+    /* Secondary (Blue-50) */
+    --color-secondary: var(--color-blue-50);
+    --color-secondary-hover: var(--color-blue-100);
+    --color-secondary-text: var(--color-blue-700);
+
+    /* Success (Green) */
+    --color-success: #dcfce7;
+    --color-success-hover: #166534;
+
+    /* Danger (Red) */
+    --color-danger: #fef2f2;
+    --color-danger-hover: #b91c1c;
+
+    /* Warning (Amber) */
+    --color-warning: #fef3c7;
+    --color-warning-hover: #92400e;
+
+    /* Info (Sky) */
+    --color-info: #e0f2fe;
+    --color-info-hover: #0369a1;
+
+    /* --- TYPOGRAPHY (Standardizing Magic Numbers) --- */
+    --text-tiny: 0.625rem;    /* 10px */
+    --text-mini: 0.6875rem;   /* 11px */
+    --text-compact: 0.8125rem; /* 13px */
+
+    /* --- RADIUS --- */
+    --radius-standard: 0.75rem; /* 12px */
+    --radius-large: 1rem;       /* 16px */
+}
+
+@layer utilities {
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
     }
 }

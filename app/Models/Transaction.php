@@ -14,7 +14,8 @@ class Transaction extends Model
         'user_id', 
         'invoice_number', 
         'subtotal', 
-        'spicy_level_id', 
+        'tax_percentage',
+        'tax_amount',
         'total_price', 
         'payment_method', 
         'amount_paid', 
@@ -30,10 +31,5 @@ class Transaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function spicyLevel(): BelongsTo
-    {
-        return $this->belongsTo(SpicyLevel::class);
     }
 }

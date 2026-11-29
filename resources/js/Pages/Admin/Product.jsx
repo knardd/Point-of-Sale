@@ -1,9 +1,16 @@
 import { useForm, router, usePage, Head } from "@inertiajs/react";
 import { useState } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import Alert from "@/Components/Alert";
-import AdminTable from "@/Components/AdminTable";
-import { Trash2, SquarePen, Plus, ShoppingBasket, X, Tag } from "lucide-react";
+import Alert from "@/Components/UI/Alert";
+import AdminTable from "@/Components/Admin/AdminTable";
+import {
+    SquarePen,
+    Plus,
+    ShoppingBasket,
+    X,
+    Tag,
+    Box,
+} from "lucide-react";
 
 const Product = ({ products, categories }) => {
     const { flash } = usePage().props;
@@ -17,11 +24,16 @@ const Product = ({ products, categories }) => {
         price: "",
         cost_price: "",
         is_active: true,
+        stock: 0,
+        image: null,
     });
+
+    const [imagePreview, setImagePreview] = useState(null);
 
     const openCreateModal = () => {
         setEditingProduct(null);
         reset();
+        setImagePreview(null);
         setModal(true);
     };
 
@@ -33,21 +45,38 @@ const Product = ({ products, categories }) => {
             price: product.price,
             cost_price: product.cost_price,
             is_active: !!product.is_active,
+            stock: product.stock || 0,
+            image: null,
         });
+        setImagePreview(product.image_url);
         setModal(true);
     };
 
     const closeModal = () => {
         setModal(false);
         setEditingProduct(null);
+        setImagePreview(null);
         reset();
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setData("image", file);
+            setImagePreview(URL.createObjectURL(file));
+        }
     };
 
     const submit = (e) => {
         e.preventDefault();
 
         if (editingProduct) {
-            put(route("product.update", editingProduct.id), {
+            // Kita harus mengirim _method: 'put' di dalam body request agar Laravel mengenalnya sebagai PUT
+            // karena PHP tidak bisa memproses file upload pada request PUT murni.
+            router.post(route("product.update", editingProduct.id), {
+                _method: "put",
+                ...data,
+            }, {
                 onSuccess: () => closeModal(),
             });
         } else {
@@ -83,7 +112,7 @@ const Product = ({ products, categories }) => {
                                 Daftar Produk
                             </h2>
                             <p className="text-gray-500 text-xs font-medium">
-                                Kelola informasi menu dan katalog Anda.
+                                Kelola katalog dan persediaan stok Anda.
                             </p>
                         </div>
                     </div>
@@ -106,6 +135,19 @@ const Product = ({ products, categories }) => {
                         emptyMessage="Belum ada produk. Klik tombol di atas untuk menambahkan."
                         columns={[
                             {
+                                label: "Foto",
+                                key: "image",
+                                render: (item) => (
+                                    <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
+                                        <img
+                                            src={item.image_url}
+                                            alt={item.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                ),
+                            },
+                            {
                                 label: "Informasi Produk",
                                 key: "name",
                                 render: (item) => (
@@ -121,16 +163,19 @@ const Product = ({ products, categories }) => {
                                 ),
                             },
                             {
-                                label: "Harga Modal",
-                                key: "cost_price",
-                                render: (item) => (
-                                    <div className="font-semibold text-gray-500 text-xs italic">
-                                        Rp{" "}
-                                        {parseInt(
-                                            item.cost_price || 0,
-                                        ).toLocaleString("id-ID")}
-                                    </div>
-                                ),
+                                label: "Stok",
+                                key: "stock",
+                                render: (item) => {
+                                    const stock = item.stock || 0;
+                                    const threshold = 10;
+                                    return (
+                                        <span
+                                            className={`text-xs font-bold ${stock <= threshold ? "text-rose-600" : "text-gray-600"}`}
+                                        >
+                                            {stock}
+                                        </span>
+                                    );
+                                },
                             },
                             {
                                 label: "Harga Jual",
@@ -194,6 +239,46 @@ const Product = ({ products, categories }) => {
 
                                 <form onSubmit={submit} className="space-y-4">
                                     <div className="space-y-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden bg-gray-50 group relative">
+                                                {imagePreview ? (
+                                                    <>
+                                                        <img
+                                                            src={imagePreview}
+                                                            className="w-full h-full object-cover"
+                                                            alt="Preview"
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                            <Plus className="text-white w-6 h-6" />
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <Plus className="text-gray-400 w-6 h-6" />
+                                                )}
+                                                <input
+                                                    type="file"
+                                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                                    onChange={handleImageChange}
+                                                    accept="image/*"
+                                                />
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1.5">
+                                                    Foto Produk
+                                                </label>
+                                                <p className="text-[10px] text-gray-500 mb-2">
+                                                    Format: JPG, PNG, WEBP. Maks
+                                                    2MB.
+                                                </p>
+                                                <input
+                                                    type="file"
+                                                    onChange={handleImageChange}
+                                                    accept="image/*"
+                                                    className="block w-full text-xs text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all"
+                                                />
+                                            </div>
+                                        </div>
+
                                         <div>
                                             <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1.5">
                                                 <Tag
@@ -204,7 +289,7 @@ const Product = ({ products, categories }) => {
                                             </label>
                                             <input
                                                 type="text"
-                                                placeholder="Contoh: Seblak Original"
+                                                placeholder="Masukkan Nama Produk"
                                                 value={data.name}
                                                 onChange={(e) =>
                                                     setData(
@@ -221,37 +306,63 @@ const Product = ({ products, categories }) => {
                                             )}
                                         </div>
 
-                                        <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Kategori
-                                            </label>
-                                            <select
-                                                value={data.category_id}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "category_id",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                                            >
-                                                <option value="">
-                                                    Pilih Kategori
-                                                </option>
-                                                {categories.map((cat) => (
-                                                    <option
-                                                        key={cat.id}
-                                                        value={cat.id}
-                                                    >
-                                                        {cat.name}
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                                                    Kategori
+                                                </label>
+                                                <select
+                                                    value={data.category_id}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            "category_id",
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+                                                >
+                                                    <option value="">
+                                                        Pilih Kategori
                                                     </option>
-                                                ))}
-                                            </select>
-                                            {errors.category_id && (
-                                                <p className="text-rose-500 text-[10px] mt-1 font-medium">
-                                                    {errors.category_id}
-                                                </p>
-                                            )}
+                                                    {categories.map((cat) => (
+                                                        <option
+                                                            key={cat.id}
+                                                            value={cat.id}
+                                                        >
+                                                            {cat.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                {errors.category_id && (
+                                                    <p className="text-rose-500 text-[10px] mt-1 font-medium">
+                                                        {errors.category_id}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                                                    Status
+                                                </label>
+                                                <select
+                                                    value={data.is_active}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            "is_active",
+                                                            e.target.value ===
+                                                                "true",
+                                                        )
+                                                    }
+                                                    className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+                                                >
+                                                    <option value="true">
+                                                        Aktif
+                                                    </option>
+                                                    <option value="false">
+                                                        Nonaktif
+                                                    </option>
+                                                </select>
+                                            </div>
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-4">
@@ -303,27 +414,30 @@ const Product = ({ products, categories }) => {
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                                Status
+                                            <label className="block text-xs font-semibold text-gray-700 mb-1 flex items-center gap-1.5">
+                                                <Box
+                                                    size={12}
+                                                    className="text-blue-500"
+                                                />
+                                                Stok Saat Ini
                                             </label>
-                                            <select
-                                                value={data.is_active}
+                                            <input
+                                                type="number"
+                                                placeholder="0"
+                                                value={data.stock}
                                                 onChange={(e) =>
                                                     setData(
-                                                        "is_active",
-                                                        e.target.value ===
-                                                            "true",
+                                                        "stock",
+                                                        e.target.value,
                                                     )
                                                 }
                                                 className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                                            >
-                                                <option value="true">
-                                                    Aktif
-                                                </option>
-                                                <option value="false">
-                                                    Nonaktif
-                                                </option>
-                                            </select>
+                                            />
+                                            {errors.stock && (
+                                                <p className="text-rose-500 text-[10px] mt-1 font-medium">
+                                                    {errors.stock}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
 
@@ -331,7 +445,7 @@ const Product = ({ products, categories }) => {
                                         <button
                                             type="button"
                                             onClick={closeModal}
-                                            className="flex-1 py-2 px-3 bg-blue-50 hover:bg-secondary text-primary rounded-lg font-semibold text-xs transition-all"
+                                            className="flex-1 py-2 px-3 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-lg font-semibold text-xs transition-all border border-gray-100"
                                         >
                                             Batal
                                         </button>
